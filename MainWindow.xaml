@@ -1,0 +1,250 @@
+<Window x:Class="PoeProxyCheck.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PoE · Проверка прокси" Width="642" Height="560"
+        MinWidth="540" MinHeight="395" WindowStartupLocation="CenterScreen"
+        Background="#141619" Foreground="#EBEDF0" FontFamily="Segoe UI" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Frame" Color="#30343A" />
+        <SolidColorBrush x:Key="Muted" Color="#A1AAB5" />
+        <SolidColorBrush x:Key="Accent" Color="#BDA477" />
+        <Style x:Key="ProxyInput" TargetType="PasswordBox">
+            <Setter Property="Background" Value="#101215" />
+            <Setter Property="Foreground" Value="#EBEDF0" />
+            <Setter Property="BorderBrush" Value="{StaticResource Frame}" />
+            <Setter Property="CaretBrush" Value="#EBEDF0" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="PasswordBox">
+                        <Border x:Name="InputBorder" CornerRadius="5"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                          VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="InputBorder" Property="BorderBrush" Value="{StaticResource Accent}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ScrollTrackButton" TargetType="RepeatButton">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="Transparent" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CheckButton" TargetType="Button">
+            <Setter Property="Background" Value="#E7E7E2" />
+            <Setter Property="Foreground" Value="#17191C" />
+            <Setter Property="BorderBrush" Value="#E7E7E2" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" CornerRadius="5"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#FAFAF5" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#CCCCBF" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource Accent}" />
+                                <Setter TargetName="Surface" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="FilterButton" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+            <Setter Property="Padding" Value="11,4" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Surface" CornerRadius="4" Padding="{TemplateBinding Padding}"
+                                BorderThickness="1" BorderBrush="Transparent" Background="Transparent">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#25282D" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Foreground" Value="#E1C899" />
+                                <Setter TargetName="Surface" Property="Background" Value="#2C2821" />
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#514635" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource Accent}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="TableText" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="9,0,6,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        </Style>
+        <Style x:Key="AddressText" TargetType="TextBlock" BasedOn="{StaticResource TableText}">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style x:Key="LatencyText" TargetType="TextBlock" BasedOn="{StaticResource TableText}">
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="ResultText" TargetType="TextBlock" BasedOn="{StaticResource TableText}">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding State}" Value="Success">
+                    <Setter Property="Foreground" Value="#9BC4A7" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding State}" Value="Failure">
+                    <Setter Property="Foreground" Value="#E2A6A0" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding State}" Value="Response">
+                    <Setter Property="Foreground" Value="#D6BA88" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16,13,16,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Label Grid.Row="0" Content="Ссылка SOCKS5" Target="{Binding ElementName=ProxyUrl}"
+               Foreground="#EBEDF0" FontWeight="SemiBold" Padding="0,0,0,5" />
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <PasswordBox x:Name="ProxyUrl" Height="34" Style="{StaticResource ProxyInput}"
+                         AutomationProperties.Name="Ссылка SOCKS5" />
+            <Button Grid.Column="1" Height="34" Margin="8,0,0,0" Content="Проверить"
+                    Style="{StaticResource CheckButton}" IsDefault="True" Click="CheckClick" />
+        </Grid>
+
+        <DockPanel Grid.Row="2" Margin="0,13,0,7" LastChildFill="True">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                <RadioButton x:Name="AllGames" GroupName="Game" Content="Все" IsChecked="True"
+                             Checked="FilterChanged" Style="{StaticResource FilterButton}" />
+                <RadioButton x:Name="GameOne" GroupName="Game" Content="PoE 1" Margin="3,0,0,0"
+                             Checked="FilterChanged" Style="{StaticResource FilterButton}" />
+                <RadioButton x:Name="GameTwo" GroupName="Game" Content="PoE 2" Margin="3,0,0,0"
+                             Checked="FilterChanged" Style="{StaticResource FilterButton}" />
+            </StackPanel>
+            <TextBlock x:Name="RunStatus" Text="Ожидает ссылку" Foreground="{StaticResource Muted}"
+                       TextAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                       Margin="8,0,0,0" FontSize="12"
+                       AutomationProperties.LiveSetting="Polite" />
+        </DockPanel>
+
+        <DataGrid x:Name="EndpointTable" Grid.Row="3"
+                  AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                  Background="#181B1F" Foreground="#EBEDF0" AlternatingRowBackground="#1C1F23"
+                  RowBackground="#181B1F" AlternationCount="2" RowHeight="28" ColumnHeaderHeight="30"
+                  BorderBrush="{StaticResource Frame}" BorderThickness="1" GridLinesVisibility="None"
+                  CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False"
+                  SelectionMode="Single" EnableRowVirtualization="True"
+                  AutomationProperties.Name="Результаты проверки">
+            <DataGrid.Resources>
+                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#34302A" />
+                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#EBEDF0" />
+                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#292C30" />
+                <Style TargetType="ScrollBar">
+                    <Style.Triggers>
+                        <Trigger Property="Orientation" Value="Vertical">
+                            <Setter Property="Width" Value="12" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ScrollBar">
+                                        <Border Background="#1B1E22" Padding="2,2,2,2">
+                                            <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
+                                                <Track.DecreaseRepeatButton>
+                                                    <RepeatButton Command="ScrollBar.PageUpCommand"
+                                                                  Style="{StaticResource ScrollTrackButton}" />
+                                                </Track.DecreaseRepeatButton>
+                                                <Track.Thumb>
+                                                    <Thumb>
+                                                        <Thumb.Template>
+                                                            <ControlTemplate TargetType="Thumb">
+                                                                <Border x:Name="Knob" Background="#464C54" CornerRadius="3" />
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="Knob" Property="Background" Value="#626A73" />
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Thumb.Template>
+                                                    </Thumb>
+                                                </Track.Thumb>
+                                                <Track.IncreaseRepeatButton>
+                                                    <RepeatButton Command="ScrollBar.PageDownCommand"
+                                                                  Style="{StaticResource ScrollTrackButton}" />
+                                                </Track.IncreaseRepeatButton>
+                                            </Track>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.Resources>
+            <DataGrid.ColumnHeaderStyle>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Background" Value="#22252A" />
+                    <Setter Property="Foreground" Value="#D1D6DC" />
+                    <Setter Property="Padding" Value="9,0,6,0" />
+                    <Setter Property="VerticalContentAlignment" Value="Center" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                    <Setter Property="BorderThickness" Value="0,0,0,1" />
+                    <Setter Property="BorderBrush" Value="{StaticResource Frame}" />
+                </Style>
+            </DataGrid.ColumnHeaderStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Узел" Binding="{Binding Name}" Width="1.1*" MinWidth="115"
+                                    ElementStyle="{StaticResource TableText}" />
+                <DataGridTextColumn Header="Адрес" Binding="{Binding Address}" Width="1.38*" MinWidth="145"
+                                    ElementStyle="{StaticResource AddressText}" />
+                <DataGridTextColumn Header="Задержка" Binding="{Binding Latency}" SortMemberPath="LatencyMs" Width="79"
+                                    ElementStyle="{StaticResource LatencyText}" />
+                <DataGridTextColumn Header="Результат" Binding="{Binding Result}" Width="0.88*" MinWidth="103"
+                                    ElementStyle="{StaticResource ResultText}" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Grid.Row="4" Margin="0,7,0,0" FontSize="11" Foreground="{StaticResource Muted}"
+                   Text="Игровые шлюзы · TCP через SOCKS5    Сайты и CDN · HTTPS до ответа" />
+    </Grid>
+</Window>
