@@ -9,7 +9,7 @@
         <SolidColorBrush x:Key="Frame" Color="#30343A" />
         <SolidColorBrush x:Key="Muted" Color="#A1AAB5" />
         <SolidColorBrush x:Key="Accent" Color="#BDA477" />
-        <Style x:Key="ProxyInput" TargetType="PasswordBox">
+        <Style x:Key="ProxyInput" TargetType="TextBox">
             <Setter Property="Background" Value="#101215" />
             <Setter Property="Foreground" Value="#EBEDF0" />
             <Setter Property="BorderBrush" Value="{StaticResource Frame}" />
@@ -17,7 +17,7 @@
             <Setter Property="Padding" Value="8,4" />
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="PasswordBox">
+                    <ControlTemplate TargetType="TextBox">
                         <Border x:Name="InputBorder" CornerRadius="5"
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
@@ -140,7 +140,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Label Grid.Row="0" Content="Ссылка SOCKS5" Target="{Binding ElementName=ProxyUrl}"
+        <Label Grid.Row="0" Content="Адрес SOCKS5" Target="{Binding ElementName=ProxyUrl}"
                Foreground="#EBEDF0" FontWeight="SemiBold" Padding="0,0,0,5" />
 
         <Grid Grid.Row="1">
@@ -148,8 +148,8 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <PasswordBox x:Name="ProxyUrl" Height="34" Style="{StaticResource ProxyInput}"
-                         AutomationProperties.Name="Ссылка SOCKS5" />
+            <TextBox x:Name="ProxyUrl" Height="34" Style="{StaticResource ProxyInput}"
+                         AutomationProperties.Name="Адрес SOCKS5" />
             <Button Grid.Column="1" Height="34" Margin="8,0,0,0" Content="Проверить"
                     Style="{StaticResource CheckButton}" IsDefault="True" Click="CheckClick" />
         </Grid>
@@ -163,7 +163,7 @@
                 <RadioButton x:Name="GameTwo" GroupName="Game" Content="PoE 2" Margin="3,0,0,0"
                              Checked="FilterChanged" Style="{StaticResource FilterButton}" />
             </StackPanel>
-            <TextBlock x:Name="RunStatus" Text="Ожидает ссылку" Foreground="{StaticResource Muted}"
+            <TextBlock x:Name="RunStatus" Text="Ожидает адрес" Foreground="{StaticResource Muted}"
                        TextAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                        Margin="8,0,0,0" FontSize="12"
                        AutomationProperties.LiveSetting="Polite" />

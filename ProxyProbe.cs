@@ -28,31 +28,65 @@ internal sealed record ProxyAddress(string Host, int Port, byte[]? Username, byt
 {
     public static bool TryParse(string input, [NotNullWhen(true)] out ProxyAddress? value)
     {
+        string text = input.Trim();
+        if (text.Contains("://", StringComparison.Ordinal))
+            return TryParseUri(text, requirePort: false, out value);
+
+        return TryParseUri($"socks5://{text}", requirePort: true, out value)
+            || TryParseFields(text, out value);
+    }
+
+    private static bool TryParseUri(string text, bool requirePort, [NotNullWhen(true)] out ProxyAddress? value)
+    {
         value = null;
-        if (!Uri.TryCreate(input.Trim(), UriKind.Absolute, out var uri)
+        if (!Uri.TryCreate(text, UriKind.Absolute, out var uri)
             || uri.Scheme is not ("socks5" or "socks5h")
             || string.IsNullOrEmpty(uri.Host)
             || uri.Port == 0
+            || (requirePort && uri.Port < 0)
             || uri.AbsolutePath is not ("" or "/")
             || uri.Query.Length != 0
             || uri.Fragment.Length != 0)
             return false;
 
-        byte[]? username = null;
-        byte[]? password = null;
-        if (uri.UserInfo.Length != 0)
+        var address = new ProxyAddress(uri.IdnHost.Trim('[', ']'), uri.Port < 0 ? 1080 : uri.Port, null, null);
+        if (uri.UserInfo.Length == 0)
         {
-            var fields = uri.UserInfo.Split(':', 2);
-            if (fields.Length != 2)
-                return false;
-
-            username = Encoding.UTF8.GetBytes(Uri.UnescapeDataString(fields[0]));
-            password = Encoding.UTF8.GetBytes(Uri.UnescapeDataString(fields[1]));
-            if (username.Length is 0 or > 255 || password.Length is 0 or > 255)
-                return false;
+            value = address;
+            return true;
         }
 
-        value = new ProxyAddress(uri.IdnHost.Trim('[', ']'), uri.Port < 0 ? 1080 : uri.Port, username, password);
+        string[] fields = uri.UserInfo.Split(':', 2);
+        return fields.Length == 2 && TryWithCredentials(address,
+            Uri.UnescapeDataString(fields[0]), Uri.UnescapeDataString(fields[1]), out value);
+    }
+
+    private static bool TryParseFields(string text, [NotNullWhen(true)] out ProxyAddress? value)
+    {
+        value = null;
+        int hostEnd = text.StartsWith('[') ? text.IndexOf(']') + 1 : text.IndexOf(':');
+        if (hostEnd < 1 || hostEnd >= text.Length || text[hostEnd] != ':')
+            return false;
+
+        int portEnd = text.IndexOf(':', hostEnd + 1);
+        if (portEnd < 0 || !TryParseUri($"socks5://{text[..portEnd]}", requirePort: true, out var address)
+            || address.Username is not null)
+            return false;
+
+        string[] fields = text[(portEnd + 1)..].Split(':', 2);
+        return fields.Length == 2 && TryWithCredentials(address, fields[0], fields[1], out value);
+    }
+
+    private static bool TryWithCredentials(ProxyAddress address, string login, string secret,
+        [NotNullWhen(true)] out ProxyAddress? value)
+    {
+        value = null;
+        byte[] username = Encoding.UTF8.GetBytes(login);
+        byte[] password = Encoding.UTF8.GetBytes(secret);
+        if (username.Length is 0 or > 255 || password.Length is 0 or > 255)
+            return false;
+
+        value = address with { Username = username, Password = password };
         return true;
     }
 }

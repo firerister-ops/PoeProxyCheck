@@ -49,7 +49,8 @@ public partial class MainWindow : Window
             return;
 
         e.CancelCommand();
-        ProxyUrl.Password = link.Trim();
+        ProxyUrl.Text = link.Trim();
+        ProxyUrl.CaretIndex = ProxyUrl.Text.Length;
         await CheckAsync();
     }
 
@@ -58,9 +59,9 @@ public partial class MainWindow : Window
     private async Task CheckAsync()
     {
         activeRun?.Cancel();
-        if (!ProxyAddress.TryParse(ProxyUrl.Password, out var address))
+        if (!ProxyAddress.TryParse(ProxyUrl.Text, out var address))
         {
-            RunStatus.Text = "Нужна ссылка socks5://…";
+            RunStatus.Text = "Проверьте адрес SOCKS5";
             return;
         }
 
